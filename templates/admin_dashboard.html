@@ -1,0 +1,244 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — MindTune{% endblock %}
+{% block extra_css %}
+<style>
+.admin-page { padding:44px 0 80px; }
+.admin-header { display:flex;align-items:center;justify-content:space-between;margin-bottom:36px;flex-wrap:wrap;gap:16px; }
+.admin-header h1 { font-size:2rem; color:var(--charcoal); }
+
+/* Stats */
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-bottom:36px; }
+.stat {
+    background:#fff; border:1px solid var(--border);
+    border-radius:var(--radius); padding:24px;
+    display:flex;align-items:center;gap:18px;
+    box-shadow:0 2px 12px var(--shadow);
+}
+.stat-icon {
+    width:52px;height:52px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.5rem; flex-shrink:0;
+}
+.stat-lbl { font-size:0.75rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.05em; }
+.stat-val { font-family:'Playfair Display',serif; font-size:2.2rem; font-weight:700; line-height:1; margin-top:4px; color:var(--charcoal); }
+
+/* Tabs */
+.tabs { display:flex; gap:6px; margin-bottom:28px; border-bottom:2px solid var(--sand); padding-bottom:0; }
+.tab-btn {
+    padding:10px 22px; border-radius:10px 10px 0 0;
+    background:transparent; border:none;
+    color:var(--muted); font-size:0.88rem; font-weight:700;
+    cursor:pointer; transition:all 0.2s; font-family:'Nunito',sans-serif;
+    border-bottom:2px solid transparent; margin-bottom:-2px;
+}
+.tab-btn.active { color:var(--terra); border-bottom-color:var(--terra); }
+.tab-pane { display:none; }
+.tab-pane.active { display:block; }
+
+/* Add song */
+.add-form {
+    background:#fff; border:1px solid var(--border);
+    border-radius:var(--radius); padding:26px; margin-bottom:28px;
+    box-shadow:0 2px 12px var(--shadow);
+}
+.add-form h3 { font-size:1rem; font-family:'Nunito',sans-serif; font-weight:700; margin-bottom:18px; color:var(--charcoal); }
+.form-row { display:grid; grid-template-columns:150px 1fr 2fr auto; gap:12px; align-items:end; }
+
+/* Tables */
+.data-table {
+    width:100%; border-collapse:collapse;
+    background:#fff; border-radius:var(--radius);
+    overflow:hidden; border:1px solid var(--border);
+    box-shadow:0 2px 12px var(--shadow);
+}
+.data-table th,.data-table td {
+    text-align:left; padding:13px 18px;
+    border-bottom:1px solid var(--border); font-size:0.87rem;
+}
+.data-table th {
+    color:var(--muted); font-weight:700; text-transform:uppercase;
+    font-size:0.73rem; letter-spacing:0.05em;
+    background:var(--cream2);
+}
+.data-table tr:last-child td { border:none; }
+.data-table tr:hover td { background:var(--cream); }
+.data-table td a { color:var(--terra); text-decoration:none; }
+.data-table td a:hover { text-decoration:underline; }
+
+.url-cell { max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* Emotion group */
+.emotion-group { margin-bottom:28px; }
+.emotion-group-head { display:flex;align-items:center;gap:12px;margin-bottom:12px; }
+
+@media(max-width:768px) {
+    .stats { grid-template-columns:1fr; }
+    .form-row { grid-template-columns:1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+<div class="container">
+
+    <div class="admin-header">
+        <div>
+            <h1>🔐 Admin Dashboard</h1>
+            <p style="color:var(--muted);font-size:0.9rem;margin-top:4px;">Manage songs, users and content</p>
+        </div>
+        <div style="display:flex;gap:10px;">
+            <a href="/" class="btn btn-soft btn-sm">← Home</a>
+
+            <a href="/admin/logout" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-icon" style="background:#fde8de;">👥</div>
+            <div><div class="stat-lbl">Total Users</div><div class="stat-val">{{ stats.users }}</div></div>
+        </div>
+        <div class="stat">
+            <div class="stat-icon" style="background:#e4f0e0;">🎵</div>
+            <div><div class="stat-lbl">Songs in Library</div><div class="stat-val">{{ stats.songs }}</div></div>
+        </div>
+        <div class="stat">
+            <div class="stat-icon" style="background:#ddeef7;">📊</div>
+            <div><div class="stat-lbl">Total Predictions</div><div class="stat-val">{{ stats.preds }}</div></div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('songs',this)">🎵 Song Library</button>
+        <button class="tab-btn" onclick="switchTab('posts',this)">💬 Posts</button>
+
+        <button class="tab-btn" onclick="switchTab('users',this)">👥 Users</button>
+    </div>
+
+    <!-- Songs Tab -->
+    <div class="tab-pane active" id="tab-songs">
+        <div class="add-form">
+            <h3>➕ Add New Song</h3>
+            <form method="POST">
+                <input type="hidden" name="action" value="add_song">
+                <div class="form-row">
+                    <div class="form-group" style="margin:0">
+                        <label>Emotion</label>
+                        <select name="emotion" required>
+                            {% for e in emotions %}
+                            <option value="{{ e }}">{{ e.title() }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin:0">
+                        <label>Song Title</label>
+                        <input type="text" name="song_title" placeholder="Enter title" required>
+                    </div>
+                    <div class="form-group" style="margin:0">
+                        <label>MP3 / Stream URL</label>
+                        <input type="url" name="song_url" placeholder="https://..." required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="border-radius:10px;padding:11px 20px;">Add</button>
+                </div>
+            </form>
+        </div>
+
+        {% for emotion, songs in songs_by_emotion.items() %}
+        <div class="emotion-group">
+            <div class="emotion-group-head">
+                <span class="emotion-badge badge-{{ emotion }}">{{ emotion }}</span>
+                <span style="color:var(--muted);font-size:0.82rem;">{{ songs|length }} song{% if songs|length != 1 %}s{% endif %}</span>
+            </div>
+            {% if songs %}
+            <table class="data-table">
+                <thead>
+                    <tr><th>Title</th><th>URL</th><th>Added</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                {% for song in songs %}
+                <tr>
+                    <td>{{ song['song_title'] }}</td>
+                    <td class="url-cell"><a href="{{ song['song_url'] }}" target="_blank">{{ song['song_url'] }}</a></td>
+                    <td style="color:var(--muted)">{{ song['added_at'][:10] if song['added_at'] else '—' }}</td>
+                    <td>
+                        <form method="POST" style="display:inline">
+                            <input type="hidden" name="action" value="delete_song">
+                            <input type="hidden" name="song_id" value="{{ song['id'] }}">
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Delete this song?')">🗑️</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color:var(--muted);font-size:0.87rem;padding:10px 0;">No songs added yet.</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Users Tab -->
+    <div class="tab-pane" id="tab-users">
+        <table class="data-table">
+            <thead>
+                <tr><th>ID</th><th>Username</th><th>Email</th><th>Mobile</th><th>Emotion</th><th>Joined</th></tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td style="color:var(--muted)">#{{ user['id'] }}</td>
+                    <td>{{ user['username'] }}</td>
+                    <td style="color:var(--muted)">{{ user['email'] }}</td>
+                    <td style="color:var(--muted)">{{ user['mobile'] }}</td>
+                    <td><span class="emotion-badge badge-{{ user['emotion'] }}">{{ user['emotion'] }}</span></td>
+                    <td style="color:var(--muted)">{{ user['created_at'][:10] if user['created_at'] else '—' }}</td>
+                </tr>
+                {% endfor %}
+                {% if not users %}
+                <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px;">No users registered yet.</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <div id="tab-posts" class="tab-pane">
+
+        <table class="data-table">
+        <tr>
+        <th>User</th>
+        <th>Post</th>
+        <th>Action</th>
+        </tr>
+
+        {% for post in posts %}
+        <tr>
+        <td>{{post.username}}</td>
+        <td>{{post.text}}</td>
+        <td>
+        <a href="/delete_post/{{post.id}}" class="btn btn-danger btn-sm">
+        Delete
+        </a>
+        </td>
+        </tr>
+        {% endfor %}
+
+        </table>
+
+        </div>
+
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+function switchTab(name, btn) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-'+name).classList.add('active');
+    btn.classList.add('active');
+}
+{% endblock %}

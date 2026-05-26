@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Music Analysis — MindTune{% endblock %}
+{% block extra_css %}
+<style>
+.page { padding:52px 0 80px; }
+.page-head { margin-bottom:40px; }
+.page-head .tag {
+    display:inline-flex; align-items:center;
+    background:var(--cream2); border:1.5px solid var(--sand);
+    color:var(--sage2); padding:5px 16px; border-radius:20px;
+    font-size:0.78rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.07em; margin-bottom:14px;
+}
+.page-head h1 { font-size:2.2rem; color:var(--charcoal); margin-bottom:10px; }
+.page-head p  { color:var(--muted); font-size:1rem; }
+
+.ma-layout { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+
+.input-panel, .result-panel-wrap {
+    background:#fff; border:1px solid var(--border);
+    border-radius:var(--radius); padding:30px;
+    box-shadow:0 4px 20px var(--shadow);
+}
+.panel-title { font-size:1.05rem; font-family:'Nunito',sans-serif; font-weight:700; margin-bottom:18px; color:var(--charcoal); }
+
+.url-input {
+    width:100%; background:var(--cream);
+    border:1.5px solid var(--sand); border-radius:12px;
+    color:var(--charcoal); padding:13px 16px;
+    font-family:'Nunito',sans-serif; font-size:0.95rem;
+    outline:none; transition:border-color 0.2s, box-shadow 0.2s;
+}
+.url-input:focus { border-color:var(--terra2); box-shadow:0 0 0 3px rgba(224,123,69,0.15); }
+
+.note {
+    background:var(--cream2); border:1px solid var(--sand);
+    border-radius:10px; padding:14px 16px; margin-top:16px;
+    font-size:0.84rem; color:var(--muted); line-height:1.7;
+}
+
+.analyze-btn {
+    width:100%; margin-top:18px; padding:14px;
+    font-size:0.98rem; justify-content:center; border-radius:14px;
+}
+
+/* Steps */
+.steps-card { margin-top:24px; background:var(--cream2); border:1px solid var(--border); border-radius:14px; padding:22px; }
+.steps-card h3 { font-size:0.9rem; font-family:'Nunito',sans-serif; font-weight:700; margin-bottom:14px; color:var(--charcoal); }
+.step { display:flex; gap:14px; padding:10px 0; border-bottom:1px solid var(--sand); font-size:0.84rem; color:var(--muted); line-height:1.65; }
+.step:last-child { border:none; }
+.step-num { width:26px;height:26px;border-radius:50%; background:var(--sage); color:#fff; font-size:0.78rem; font-weight:800; display:flex;align-items:center;justify-content:center; flex-shrink:0; }
+
+/* Result */
+.result-box {
+    min-height:160px; border-radius:14px;
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:14px; padding:30px;
+    text-align:center;
+    background:var(--cream2); border:1.5px dashed var(--sand);
+    transition:all 0.35s;
+}
+.result-icon  { font-size:2.8rem; }
+.result-label { font-family:'Playfair Display',serif; font-size:1.2rem; font-weight:700; }
+.result-sub   { font-size:0.84rem; color:var(--muted); }
+
+.result-box.safe   { background:#e8f7ee; border-color:#7dc49a; }
+.result-box.safe   .result-label { color:#1d6e3c; }
+.result-box.medium { background:#fffbea; border-color:#e8c040; }
+.result-box.medium .result-label { color:#8a6000; }
+.result-box.high   { background:#fef0ed; border-color:#e0907a; }
+.result-box.high   .result-label { color:#8a2010; }
+.result-box.warning{ background:#fffbea; border-color:#e8c040; }
+.result-box.warning .result-label { color:#8a6000; }
+
+.preview-box {
+    margin-top:18px; background:var(--cream2);
+    border:1px solid var(--sand); border-radius:12px; padding:16px;
+    display:none;
+}
+.preview-box h4 { font-size:0.8rem; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:8px; font-family:'Nunito',sans-serif; }
+.preview-box p  { font-size:0.87rem; color:var(--charcoal); line-height:1.7; }
+
+@media(max-width:768px) { .ma-layout { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page">
+<div class="container">
+
+    <div class="page-head">
+        <div class="tag">🎬 Music Safety</div>
+        <h1>Music Content Analysis</h1>
+        <p>Check YouTube videos for harmful lyric content using Whisper AI + NLP</p>
+    </div>
+
+    <div class="ma-layout">
+
+        <div class="input-panel">
+            <div class="panel-title">🔗 YouTube Video URL</div>
+            <input type="url" class="url-input" id="videoUrl" placeholder="https://www.youtube.com/watch?v=...">
+
+            <div class="note">
+                <strong style="color:var(--terra);">How it works:</strong> We first try to extract auto-generated captions. If unavailable, we download and transcribe the audio using <strong>Whisper AI</strong> (tiny model). This may take 30–90 seconds for longer videos.
+            </div>
+
+            <button class="btn btn-primary analyze-btn" id="analyzeBtn" onclick="analyzeMusic()">
+                🎵 Analyze Lyrics
+            </button>
+
+            <div class="steps-card">
+                <h3>Processing pipeline</h3>
+                <div class="step"><div class="step-num">1</div><div><strong>Caption extraction</strong> via youtube-transcript-api</div></div>
+                <div class="step"><div class="step-num">2</div><div><strong>Audio transcription</strong> via Whisper if no captions found</div></div>
+                <div class="step"><div class="step-num">3</div><div><strong>NLP analysis</strong> with ML model + keyword scoring</div></div>
+                <div class="step"><div class="step-num">4</div><div><strong>Risk verdict</strong> — Safe / Possible / High Risk</div></div>
+            </div>
+        </div>
+
+        <div class="result-panel-wrap">
+            <div class="panel-title">📊 Safety Analysis</div>
+            <div class="result-box" id="resultBox">
+                <div class="result-icon">🎵</div>
+                <div class="result-label" style="color:var(--muted)">Awaiting analysis</div>
+                <div class="result-sub">Paste a YouTube URL above and click Analyze</div>
+            </div>
+            <div class="preview-box" id="previewBox">
+                <h4>📝 Extracted lyrics preview</h4>
+                <p id="previewText"></p>
+            </div>
+        </div>
+
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+async function analyzeMusic() {
+    const url = document.getElementById('videoUrl').value.trim();
+    if (!url) { alert('Please enter a YouTube URL.'); return; }
+
+    const btn = document.getElementById('analyzeBtn');
+    btn.innerHTML = '<span class="spinner"></span> Analyzing — may take a moment…';
+    btn.disabled = true;
+
+    const box = document.getElementById('resultBox');
+    box.className = 'result-box';
+    box.innerHTML = `<div class="result-icon">⏳</div>
+                     <div class="result-label" style="color:var(--muted)">Processing…</div>
+                     <div class="result-sub">Extracting captions or transcribing audio</div>`;
+    document.getElementById('previewBox').style.display = 'none';
+
+    try {
+        const res  = await fetch('/analyze_music', {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({video: url})
+        });
+        const data = await res.json();
+
+        box.className = 'result-box ' + (data.level || '');
+        const icons = {high:'🚨', medium:'⚠️', safe:'✅', warning:'⚠️'};
+        box.innerHTML = `<div class="result-icon">${icons[data.level]||'🤔'}</div>
+                         <div class="result-label">${data.result}</div>`;
+
+        if (data.text_preview) {
+            document.getElementById('previewText').textContent = data.text_preview + '…';
+            document.getElementById('previewBox').style.display = 'block';
+        }
+    } catch(e) {
+        box.innerHTML = '<div class="result-label" style="color:#c0392b">Error — please try again.</div>';
+    }
+
+    btn.innerHTML = '🎵 Analyze Lyrics';
+    btn.disabled = false;
+}
+{% endblock %}

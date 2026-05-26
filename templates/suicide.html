@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block title %}Text Analysis — MindTune{% endblock %}
+{% block extra_css %}
+<style>
+.page { padding:52px 0 80px; }
+.page-head { margin-bottom:40px; }
+.page-head .tag {
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--cream2); border:1.5px solid var(--sand);
+    color:var(--terra); padding:5px 16px; border-radius:20px;
+    font-size:0.78rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.07em; margin-bottom:14px;
+}
+.page-head h1 { font-size:2.2rem; color:var(--charcoal); margin-bottom:10px; }
+.page-head p  { color:var(--muted); font-size:1rem; }
+
+.analysis-layout { display:grid; grid-template-columns:1.1fr 0.9fr; gap:28px; }
+
+.input-panel {
+    background:#fff; border:1px solid var(--border);
+    border-radius:var(--radius); padding:30px;
+    box-shadow:0 4px 20px var(--shadow);
+}
+.input-panel h2 { font-size:1.1rem; font-family:'Nunito',sans-serif; font-weight:700; margin-bottom:18px; color:var(--charcoal); }
+
+textarea {
+    width:100%; min-height:200px;
+    background:var(--cream); border:1.5px solid var(--sand);
+    border-radius:12px; color:var(--charcoal);
+    padding:16px; font-family:'Nunito',sans-serif;
+    font-size:0.95rem; resize:vertical; outline:none;
+    line-height:1.75; transition:border-color 0.2s, box-shadow 0.2s;
+}
+textarea:focus { border-color:var(--terra2); box-shadow:0 0 0 3px rgba(224,123,69,0.15); }
+
+.chip-row { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.chip {
+    padding:5px 14px; border-radius:20px; font-size:0.8rem;
+    background:var(--cream2); border:1.5px solid var(--sand);
+    cursor:pointer; transition:all 0.18s; color:var(--muted); font-weight:600;
+}
+.chip:hover { color:var(--terra); border-color:var(--terra2); background:var(--warm); }
+
+.analyze-btn {
+    width:100%; margin-top:18px; padding:14px;
+    font-size:0.98rem; justify-content:center; border-radius:14px;
+}
+
+/* Result */
+.result-panel { display:flex; flex-direction:column; gap:20px; }
+
+.result-card {
+    background:#fff; border:1px solid var(--border);
+    border-radius:var(--radius); padding:28px;
+    box-shadow:0 4px 20px var(--shadow);
+}
+.result-card h2 { font-size:1.1rem; font-family:'Nunito',sans-serif; font-weight:700; margin-bottom:18px; color:var(--charcoal); }
+
+.result-box {
+    min-height:140px; border-radius:14px;
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:14px; padding:28px;
+    text-align:center;
+    background:var(--cream2); border:1.5px dashed var(--sand);
+    transition:all 0.35s;
+}
+.result-icon { font-size:2.8rem; }
+.result-label { font-family:'Playfair Display',serif; font-size:1.25rem; font-weight:700; }
+
+.result-box.safe   { background:#e8f7ee; border-color:#7dc49a; }
+.result-box.safe .result-label { color:#1d6e3c; }
+.result-box.medium { background:#fffbea; border-color:#e8c040; }
+.result-box.medium .result-label { color:#8a6000; }
+.result-box.high   { background:#fef0ed; border-color:#e0907a; }
+.result-box.high .result-label { color:#8a2010; }
+
+/* Crisis box */
+.crisis {
+    background:#fef0ed; border:1px solid #e0907a;
+    border-radius:12px; padding:18px 20px; display:none;
+    margin-top:14px;
+}
+.crisis.show { display:block; animation:fade-in 0.3s ease; }
+@keyframes fade-in { from{opacity:0}to{opacity:1} }
+.crisis h4 { color:#8a2010; font-size:0.9rem; font-weight:700; margin-bottom:10px; font-family:'Nunito',sans-serif; }
+.crisis p  { color:#7a4030; font-size:0.86rem; line-height:1.75; }
+
+/* How it works */
+.how-card {
+    background:var(--cream2); border:1px solid var(--border);
+    border-radius:var(--radius); padding:24px;
+}
+.how-card h3 { font-size:0.95rem; font-family:'Nunito',sans-serif; font-weight:700; margin-bottom:16px; color:var(--charcoal); }
+.how-step {
+    display:flex; gap:14px; padding:10px 0;
+    border-bottom:1px solid var(--sand); font-size:0.86rem;
+    color:var(--muted); line-height:1.65;
+}
+.how-step:last-child { border:none; }
+.how-num {
+    width:26px;height:26px;border-radius:50%;
+    background:var(--terra2); color:#fff;
+    font-size:0.78rem; font-weight:800;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+}
+
+@media(max-width:768px) { .analysis-layout { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page">
+<div class="container">
+
+    <div class="page-head">
+        <div class="tag">🛡️ Content Safety</div>
+        <h1>Suicide Risk Detection</h1>
+        <p>Analyze text for harmful content using AI + keyword detection</p>
+    </div>
+
+    <div class="analysis-layout">
+
+        <div class="input-panel">
+            <h2>📝 Enter Text to Analyze</h2>
+            <textarea id="textInput" placeholder="Type or paste any text here to check for suicide-related content…"></textarea>
+            <div class="chip-row">
+                <div class="chip" onclick="setEx('I feel happy and excited about what tomorrow brings!')">Safe example</div>
+                <div class="chip" onclick="setEx('I feel so hopeless. I think everyone would be better without me.')">Risk example</div>
+                <div class="chip" onclick="document.getElementById(\'textInput\').value=\'\'">Clear</div>
+            </div>
+            <button class="btn btn-primary analyze-btn" onclick="analyze()" id="analyzeBtn">
+                🔍 Analyze Text
+            </button>
+            <div style="margin-top:12px;font-size:0.8rem;color:var(--muted);text-align:center;">
+                Tip: Press <kbd style="background:var(--cream2);padding:2px 7px;border-radius:4px;border:1px solid var(--sand);">Ctrl + Enter</kbd> to analyze quickly
+            </div>
+        </div>
+
+        <div class="result-panel">
+            <div class="result-card">
+                <h2>📊 Analysis Result</h2>
+                <div class="result-box" id="resultBox">
+                    <div class="result-icon">🤔</div>
+                    <div class="result-label" style="color:var(--muted)">Awaiting analysis</div>
+                    <div style="font-size:0.84rem;color:var(--muted)">Enter text and click Analyze</div>
+                </div>
+                <div class="crisis" id="crisisBox">
+                    <h4>⚠️ If you or someone needs help right now:</h4>
+                    <p>
+                        <strong>iCall (India):</strong> 9152987821<br>
+                        <strong>Vandrevala Foundation:</strong> 1860-2662-345<br>
+                        <strong>AASRA:</strong> 9820466627<br><br>
+                        Please reach out to a trusted person or a mental health professional. You are not alone.
+                    </p>
+                </div>
+            </div>
+
+            <div class="how-card">
+                <h3>💡 How the analysis works</h3>
+                <div class="how-step"><div class="how-num">1</div><div>Scans for <strong>30+ crisis keywords</strong> and phrases in your text</div></div>
+                <div class="how-step"><div class="how-num">2</div><div>Uses an <strong>ML model</strong> (if loaded) for deeper contextual understanding</div></div>
+                <div class="how-step"><div class="how-num">3</div><div>Combines keyword score + model confidence for a <strong>final verdict</strong></div></div>
+                <div class="how-step"><div class="how-num">4</div><div>Returns one of three levels: <strong>Safe</strong>, <strong>Possible Risk</strong>, or <strong>High Risk</strong></div></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+function setEx(txt) { document.getElementById('textInput').value = txt; }
+
+async function analyze() {
+    const text = document.getElementById('textInput').value.trim();
+    if (!text) { alert('Please enter some text first.'); return; }
+
+    const btn = document.getElementById('analyzeBtn');
+    btn.innerHTML = '<span class="spinner"></span> Analyzing…';
+    btn.disabled = true;
+
+    try {
+        const res  = await fetch('/predict', {
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({text})
+        });
+        const data = await res.json();
+        const box   = document.getElementById('resultBox');
+        const crisis= document.getElementById('crisisBox');
+
+        box.className = 'result-box ' + (data.level || '');
+        const icons = {high:'🚨', medium:'⚠️', safe:'✅', warning:'⚠️'};
+        const icon  = icons[data.level] || '🤔';
+        box.innerHTML = `<div class="result-icon">${icon}</div><div class="result-label">${data.result}</div>`;
+        crisis.className = (data.level==='high'||data.level==='medium') ? 'crisis show' : 'crisis';
+    } catch(e) {
+        document.getElementById('resultBox').innerHTML = '<div class="result-label" style="color:#c0392b">Error — please try again.</div>';
+    }
+
+    btn.innerHTML = '🔍 Analyze Text';
+    btn.disabled = false;
+}
+
+document.getElementById('textInput').addEventListener('keydown', e => {
+    if (e.ctrlKey && e.key === 'Enter') analyze();
+});
+{% endblock %}

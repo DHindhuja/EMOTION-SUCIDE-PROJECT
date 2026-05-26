@@ -1,0 +1,10 @@
+flask>=2.3.0
+opencv-python>=4.8.0
+youtube-transcript-api>=0.6.0
+yt-dlp>=2024.1.0
+openai-whisper>=20231117
+# ML / NLP
+scikit-learn>=1.3.0
+numpy>=1.24.0
+# optional: torch for whisper (tiny model uses CPU)
+# torch>=2.0.0

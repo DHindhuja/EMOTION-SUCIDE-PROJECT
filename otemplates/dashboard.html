@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: url('https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4') no-repeat center center/cover;
+            color: white;
+        }
+
+        .top-bar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+        }
+
+        .left-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            backdrop-filter: blur(10px);
+            background: rgba(255,255,255,0.2);
+        }
+
+        .suicide {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+        }
+
+        .container {
+            margin-top: 100px;
+            text-align: center;
+        }
+
+        .card {
+            background: rgba(0,0,0,0.5);
+            padding: 20px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        iframe {
+            margin-top: 15px;
+            border-radius: 15px;
+        }
+
+        .emotion-box {
+            margin-top: 15px;
+            font-size: 22px;
+        }
+
+        #music-result {
+            margin-top: 15px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="top-bar">
+    <div class="left-buttons">
+        <button onclick="goToIndex()">⬅️ Home</button>
+        <button onclick="startCamera()">▶️ Start</button>
+        <button onclick="stopCamera()">🛑 Stop</button>
+        <button onclick="goToAdmin()">🔐 Admin</button>
+    </div>
+
+    <div>
+        <button class="suicide" onclick="goToSuicide()">⚠️ Suicide Detection</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="card">
+        <h1>🎥 Emotion Music System</h1>
+
+        <img src="/video" width="640">
+
+        <div class="emotion-box" id="emotion">Detecting...</div>
+
+        <!-- 🎬 YouTube Player -->
+        <iframe id="player" width="400" height="220"
+            src=""
+            frameborder="0"
+            allow="autoplay"
+            allowfullscreen>
+        </iframe>
+
+        <!-- 🧠 NLP Result -->
+        <div id="music-result"></div>
+    </div>
+</div>
+
+<script>
+function goToIndex() {
+    window.location.href = "/";
+}
+
+function startCamera() {
+    fetch('/start_camera')
+    .then(() => {
+        alert("Camera started");
+        location.reload();
+    });
+}
+
+function stopCamera() {
+    fetch('/stop_camera')
+    .then(() => {
+        alert("Camera stopped");
+    });
+}
+
+function goToAdmin() {
+    window.location.href = "/admin";
+}
+
+function goToSuicide() {
+    window.location.href = "/suicide";
+}
+
+// emoji support
+function getEmoji(emotion) {
+    switch(emotion.toLowerCase()) {
+        case "happy": return "😊";
+        case "sad": return "😢";
+        case "angry": return "😡";
+        case "neutral": return "😐";
+        case "surprise": return "😲";
+        default: return "🤖";
+    }
+}
+
+let currentVideo = "";
+
+setInterval(() => {
+    fetch('/emotion')
+    .then(res => res.json())
+    .then(data => {
+
+        let emoji = getEmoji(data.emotion);
+        document.getElementById("emotion").innerText =
+            emoji + " Emotion: " + data.emotion;
+
+        if (currentVideo !== data.music) {
+            currentVideo = data.music;
+
+            // 🎬 Play YouTube
+            document.getElementById("player").src =
+                data.music + "?autoplay=1&mute=1";
+
+            // 🧠 Analyze music lyrics (captions)
+            fetch('/analyze_music', {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ video: data.music })
+            })
+            .then(res => res.json())
+            .then(res => {
+                document.getElementById("music-result").innerText = res.result;
+            });
+        }
+    });
+}, 3000);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Emotion Music System</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+
+            /* Background Image + Gradient */
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)),
+                        url('https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4');
+            background-size: cover;
+            background-position: center;
+
+            color: white;
+            text-align: center;
+        }
+
+        .container {
+            margin-top: 40px;
+            background: rgba(255,255,255,0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            display: inline-block;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            font-size: 3em;
+        }
+
+        p {
+            color: #ddd;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            margin: 10px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login {
+            background: #00c6ff;
+        }
+
+        .register {
+            background: #ff7eb3;
+        }
+
+        .btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px white;
+        }
+
+        /* Grid */
+        .grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 40px;
+            gap: 25px;
+        }
+
+        .emotion-card {
+            width: 180px;
+            padding: 20px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+            transition: 0.4s;
+            cursor: pointer;
+        }
+
+        .emotion-card:hover {
+            transform: translateY(-10px) scale(1.08);
+            box-shadow: 0 0 30px rgba(255,255,255,0.8);
+        }
+
+        .emotion-card img {
+            width: 90px;
+            height: 90px;
+            margin-bottom: 10px;
+        }
+
+        .emotion-card p {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🎭 Emotion Music System 🎵</h1>
+    <p>Select your mood and explore music vibes</p>
+
+    <button class="btn login" onclick="location.href='/login'">🔐 Login</button>
+    <button class="btn register" onclick="location.href='/register'">📝 Register</button>
+</div>
+
+<div class="grid">
+
+    <div class="emotion-card" onclick="playMusic('happy')">
+        <img src="https://cdn-icons-png.flaticon.com/512/742/742751.png">
+        <p>😊 Happy</p>
+    </div>
+
+    <div class="emotion-card" onclick="playMusic('sad')">
+        <img src="https://cdn-icons-png.flaticon.com/512/742/742752.png">
+        <p>😢 Sad</p>
+    </div>
+
+    <div class="emotion-card" onclick="playMusic('angry')">
+        <img src="https://cdn-icons-png.flaticon.com/512/742/742774.png">
+        <p>😡 Angry</p>
+    </div>
+
+    <div class="emotion-card" onclick="playMusic('neutral')">
+        <img src="https://cdn-icons-png.flaticon.com/512/742/742753.png">
+        <p>😐 Neutral</p>
+    </div>
+
+    <div class="emotion-card" onclick="playMusic('surprise')">
+        <img src="https://cdn-icons-png.flaticon.com/512/742/742750.png">
+        <p>😲 Surprise</p>
+    </div>
+
+    <div class="emotion-card" onclick="playMusic('fear')">
+        <img src="https://cdn-icons-png.flaticon.com/512/742/742770.png">
+        <p>😨 Fear</p>
+    </div>
+
+    <div class="emotion-card" onclick="playMusic('disgust')">
+        <img src="https://cdn-icons-png.flaticon.com/512/742/742785.png">
+        <p>🤢 Disgust</p>
+    </div>
+
+</div>
+
+<script>
+function playMusic(emotion) {
+    window.location.href = "/dashboard?emotion=" + emotion;
+}
+</script>
+
+</body>
+</html>

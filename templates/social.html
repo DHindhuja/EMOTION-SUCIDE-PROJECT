@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+{% block title %}Social Feed — MindTune{% endblock %}
+
+{% block content %}
+
+<style>
+
+.feed-container{
+max-width:680px;
+margin:auto;
+}
+
+.create-post{
+background:white;
+padding:20px;
+border-radius:14px;
+box-shadow:0 4px 20px rgba(0,0,0,0.05);
+margin-bottom:20px;
+}
+
+.post-card{
+background:white;
+padding:18px;
+border-radius:14px;
+box-shadow:0 4px 20px rgba(0,0,0,0.05);
+margin-bottom:15px;
+}
+
+.post-header{
+display:flex;
+align-items:center;
+gap:12px;
+margin-bottom:10px;
+}
+
+.avatar{
+width:40px;
+height:40px;
+border-radius:50%;
+background:#f1f1f1;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:bold;
+}
+
+.post-user{
+font-weight:600;
+font-size:15px;
+}
+
+.post-time{
+font-size:12px;
+color:gray;
+}
+
+.post-text{
+margin:10px 0;
+line-height:1.5;
+}
+
+.post-actions{
+display:flex;
+gap:15px;
+border-top:1px solid #eee;
+padding-top:10px;
+margin-top:10px;
+}
+
+.comment-box{
+margin-top:10px;
+display:flex;
+gap:8px;
+}
+
+.comment-input{
+flex:1;
+padding:8px;
+border-radius:8px;
+border:1px solid #ddd;
+}
+
+.comment{
+background:#f7f7f7;
+padding:8px 10px;
+border-radius:8px;
+margin-top:8px;
+}
+
+.comment-header{
+display:flex;
+justify-content:space-between;
+font-size:13px;
+}
+
+</style>
+
+<div class="feed-container">
+
+<h2 style="margin-bottom:20px">💬 Social Feed</h2>
+
+<!-- Create Post -->
+<div class="create-post">
+
+<textarea id="postInput"
+placeholder="What's on your mind?"
+style="width:100%;height:80px;border:1px solid #ddd;border-radius:10px;padding:10px"></textarea>
+
+<button class="btn btn-primary"
+style="margin-top:10px"
+onclick="createPost()">
+Post
+</button>
+
+</div>
+
+<!-- Feed -->
+<div id="feed"></div>
+
+</div>
+
+<script>
+
+// Create Post
+async function createPost(){
+
+const text=document.getElementById("postInput").value
+
+if(!text.trim()) return
+
+// Suicide detection
+const check=await fetch("/predict",{
+method:"POST",
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({text})
+})
+
+const result=await check.json()
+
+if(result.level=="high" || result.level=="medium"){
+alert("⚠️ Post blocked due to harmful content")
+return
+}
+
+// Create post
+await fetch("/create_post",{
+method:"POST",
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({text})
+})
+
+document.getElementById("postInput").value=""
+
+loadPosts()
+
+}
+
+
+// Load posts
+async function loadPosts(){
+
+const res=await fetch("/posts")
+const posts=await res.json()
+
+let html=""
+
+posts.forEach(p=>{
+
+html+=`
+
+<div class="post-card">
+
+<div class="post-header">
+
+<div class="avatar">
+${p.user.charAt(0).toUpperCase()}
+</div>
+
+<div>
+
+<div class="post-user">
+<a href="/profile/${p.user}">
+${p.user}
+</a>
+</div>
+
+<div class="post-time">
+${p.time}
+</div>
+
+</div>
+
+</div>
+
+<div class="post-text">
+${p.text}
+</div>
+
+<div class="post-actions">
+
+<button class="btn btn-soft btn-sm"
+onclick="like(${p.id})">
+👍 ${p.likes}
+</button>
+
+</div>
+
+<div class="comment-box">
+
+<input 
+id="c${p.id}" 
+class="comment-input"
+placeholder="Write a comment...">
+
+<button class="btn btn-primary btn-sm"
+onclick="comment(${p.id})">
+Comment
+</button>
+
+</div>
+
+<div>
+
+${p.comments.map(c=>`
+
+<div class="comment">
+
+<div class="comment-header">
+<b>${c.user}</b>
+<span>${c.time}</span>
+</div>
+
+<div>
+${c.text}
+</div>
+
+</div>
+
+`).join("")}
+
+</div>
+
+</div>
+
+`
+
+})
+
+document.getElementById("feed").innerHTML=html
+
+}
+
+
+// Like
+async function like(id){
+
+await fetch(`/like/${id}`)
+loadPosts()
+
+}
+
+
+// Comment
+async function comment(id){
+
+const input=document.getElementById(`c${id}`)
+const text=input.value
+
+if(!text.trim()) return
+
+const res=await fetch("/comment",{
+method:"POST",
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+post_id:id,
+comment:text
+})
+})
+
+const data=await res.json()
+
+if(data.blocked){
+alert(data.message)
+return
+}
+
+input.value=""
+
+loadPosts()
+
+}
+
+
+// Auto load
+loadPosts()
+
+</script>
+
+{% endblock %}

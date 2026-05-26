@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Suicide Detection</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #3a0ca3, #7209b7, #f72585);
+            color: white;
+            text-align: center;
+        }
+
+        /* TOP BAR */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.1);
+            background: rgba(255,255,255,0.4);
+        }
+
+        /* MAIN CARD */
+        .container {
+            margin-top: 120px;
+        }
+
+        .card {
+            background: rgba(0,0,0,0.4);
+            padding: 30px;
+            border-radius: 20px;
+            display: inline-block;
+            width: 60%;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        textarea {
+            width: 80%;
+            height: 120px;
+            border-radius: 10px;
+            border: none;
+            padding: 10px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .predict-btn {
+            margin-top: 15px;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+        }
+
+        #result {
+            margin-top: 20px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        /* RESULT COLORS */
+        .safe {
+            color: #00ffcc;
+        }
+
+        .risk {
+            color: #ff4d4d;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+    <button onclick="goToDashboard()">⬅️ Back</button>
+</div>
+
+<!-- MAIN -->
+<div class="container">
+    <div class="card">
+        <h1>⚠️ Suicide Risk Detection</h1>
+
+        <textarea id="text" placeholder="Enter your thoughts..."></textarea><br>
+
+        <button class="predict-btn" onclick="predict()">🔍 Analyze</button>
+
+        <h2 id="result"></h2>
+    </div>
+</div>
+
+<script>
+function goToDashboard() {
+    window.location.href = "/dashboard";
+}
+
+function predict() {
+    let text = document.getElementById("text").value;
+
+    fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: text })
+    })
+    .then(res => res.json())
+    .then(data => {
+        let resultText = data.result;
+
+        let resultElement = document.getElementById("result");
+        resultElement.innerText = resultText;
+
+        // color based result
+        if (resultText.toLowerCase().includes("suicide")) {
+            resultElement.className = "risk";
+        } else {
+            resultElement.className = "safe";
+        }
+    });
+}
+</script>
+
+</body>
+</html>

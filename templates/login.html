@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Sign In — MindTune{% endblock %}
+{% block extra_css %}
+<style>
+.auth-wrap {
+    min-height:calc(100vh - 76px);
+    display:flex; align-items:center; justify-content:center;
+    padding:60px 24px;
+    background: radial-gradient(ellipse 70% 60% at 30% 50%, rgba(196,98,45,0.08), transparent 70%),
+                radial-gradient(ellipse 50% 60% at 70% 60%, rgba(122,158,126,0.08), transparent 70%),
+                var(--cream);
+}
+.auth-box {
+    width:100%; max-width:440px;
+    background:#fff; border:1px solid var(--border);
+    border-radius:24px; padding:48px 44px;
+    box-shadow:0 8px 40px var(--shadow);
+    animation:rise 0.5s ease both;
+}
+@keyframes rise {
+    from { opacity:0; transform:translateY(28px); }
+    to   { opacity:1; transform:translateY(0); }
+}
+.auth-top { text-align:center; margin-bottom:36px; }
+.auth-icon {
+    width:64px; height:64px; border-radius:50%;
+    background:linear-gradient(135deg,var(--terra),var(--terra2));
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.8rem; margin:0 auto 18px;
+    box-shadow:0 8px 24px rgba(196,98,45,0.3);
+}
+.auth-top h1 { font-size:1.7rem; color:var(--charcoal); margin-bottom:8px; }
+.auth-top p  { color:var(--muted); font-size:0.9rem; }
+.auth-link   { text-align:center; margin-top:22px; color:var(--muted); font-size:0.88rem; }
+.auth-link a { color:var(--terra); font-weight:700; text-decoration:none; }
+.auth-link a:hover { text-decoration:underline; }
+.full-btn {
+    width:100%; justify-content:center;
+    padding:13px; font-size:0.98rem; margin-top:6px;
+    border-radius:12px;
+}
+</style>
+{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-box">
+        <div class="auth-top">
+            <div class="auth-icon">🎵</div>
+            <h1>Welcome back</h1>
+            <p>Sign in to continue your journey</p>
+        </div>
+        {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+        <form method="POST">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" name="username" placeholder="your_username" required autofocus>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary full-btn">Sign In →</button>
+        </form>
+        <div class="auth-link">Don't have an account? <a href="/register">Sign up free</a></div>
+    </div>
+</div>
+{% endblock %}

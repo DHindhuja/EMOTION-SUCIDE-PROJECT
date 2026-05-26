@@ -1,0 +1,522 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — MindTune{% endblock %}
+{% block extra_css %}
+<style>
+.dash { padding:44px 0 80px; }
+
+/* Top bar */
+.dash-header {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:40px; flex-wrap:wrap; gap:16px;
+}
+.dash-header h1 { font-size:2rem; color:var(--charcoal); }
+.dash-header h1 span { color:var(--terra); font-style:italic; }
+.dash-header p { color:var(--muted); font-size:0.92rem; margin-top:4px; }
+
+/* Main grid */
+.dash-grid { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-bottom:32px; }
+
+/* Camera card */
+.cam-card {
+    background:#fff; border:1px solid var(--border);
+    border-radius:var(--radius);
+    box-shadow:0 4px 24px var(--shadow);
+    overflow:hidden;
+}
+.cam-head {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 24px; border-bottom:1px solid var(--border);
+    background:var(--cream);
+}
+.cam-head h2 { font-size:1rem; color:var(--charcoal); font-family:'Nunito',sans-serif; font-weight:700; }
+.status-dot {
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:0.78rem; color:var(--muted); font-weight:600;
+}
+.status-dot .dot {
+    width:8px;height:8px;border-radius:50%;
+    background:var(--sand);
+}
+.status-dot.live .dot { background:#4ade80; animation:blink 1.4s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:0.3} }
+
+.cam-body { padding:20px; }
+.video-box {
+    aspect-ratio:16/9; background:var(--cream2);
+    border-radius:12px; overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    border:1.5px dashed var(--sand);
+    position:relative;
+}
+#videoFeed { width:100%;height:100%;object-fit:cover; display:none; }
+.cam-placeholder {
+    display:flex;flex-direction:column;align-items:center;gap:12px;
+    color:var(--muted); padding:20px; text-align:center;
+}
+.cam-placeholder .icon { font-size:3rem; opacity:0.45; }
+.cam-placeholder p { font-size:0.88rem; }
+.cam-controls { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+
+/* Emotion ring */
+.emotion-display {
+    background:var(--cream2); border-radius:14px;
+    padding:20px 18px; margin-bottom:18px;
+    display:flex; align-items:center; gap:16px;
+    border:1px solid var(--border);
+}
+.emotion-face {
+    width:56px;height:56px;border-radius:50%;
+    background:#fff; border:2px solid var(--sand);
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.8rem; flex-shrink:0;
+    transition:all 0.4s;
+}
+.emotion-text {}
+.emotion-text .label {
+    font-size:0.75rem; color:var(--muted); font-weight:700;
+    text-transform:uppercase; letter-spacing:0.06em;
+}
+#emotionName {
+    font-family:'Playfair Display',serif;
+    font-size:1.5rem; font-weight:700;
+    color:var(--terra); text-transform:capitalize;
+    line-height:1;
+}
+
+/* Music player */
+.player-card {
+    background:var(--cream); border-radius:14px;
+    padding:18px; border:1px solid var(--border);
+}
+.player-track {
+    display:flex; align-items:center; gap:14px; margin-bottom:14px;
+}
+.track-icon {
+    width:46px;height:46px; border-radius:12px;
+    background:linear-gradient(135deg,var(--terra),var(--terra2));
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.3rem; flex-shrink:0;
+    animation:rotate-icon 4s linear infinite paused;
+}
+.track-icon.playing { animation-play-state:running; }
+@keyframes rotate-icon { to { transform:rotate(360deg); } }
+
+#trackTitle { font-weight:700; font-size:0.95rem; color:var(--charcoal); }
+#trackSub   { font-size:0.8rem; color:var(--muted); margin-top:2px; }
+
+/* Custom audio player */
+.player-controls {
+    display:flex; align-items:center; gap:10px; margin-bottom:10px;
+}
+.play-btn {
+    width:40px;height:40px;border-radius:50%;
+    background:var(--terra); color:#fff; border:none;
+    cursor:pointer; display:flex;align-items:center;justify-content:center;
+    font-size:1rem; flex-shrink:0;
+    transition:all 0.2s;
+    box-shadow:0 4px 12px rgba(196,98,45,0.3);
+}
+.play-btn:hover { background:var(--rust); transform:scale(1.08); }
+.progress-wrap { flex:1; }
+#progressBar {
+    width:100%; height:4px; cursor:pointer;
+    accent-color:var(--terra);
+    background:var(--sand); border-radius:2px;
+}
+#timeDisplay { font-size:0.75rem; color:var(--muted); font-weight:600; min-width:72px; text-align:right; }
+
+.volume-row { display:flex; align-items:center; gap:8px; }
+.volume-row span { font-size:0.9rem; }
+#volumeBar { flex:1; height:4px; accent-color:var(--sage); cursor:pointer; }
+.player-actions { display:flex; gap:8px; margin-top:12px; }
+
+/* Song list */
+.song-list { margin-top:14px; }
+.song-list .list-label {
+    font-size:0.75rem; color:var(--muted); font-weight:700;
+    text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px;
+}
+.song-item {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:9px 12px; border-radius:9px; cursor:pointer;
+    transition:background 0.18s; font-size:0.87rem;
+}
+.song-item:hover { background:var(--cream2); }
+.song-item.active { background:var(--warm); color:var(--terra); font-weight:600; }
+.song-item .s-icon { font-size:0.9rem; opacity:0.5; }
+
+/* Analysis banner */
+.analysis-banner {
+    background:#fff; border:1px solid var(--border);
+    border-radius:var(--radius); padding:22px 26px;
+    margin-top:28px; display:none;
+    box-shadow:0 4px 20px var(--shadow);
+}
+.analysis-banner.show { display:block; animation:fade-in 0.4s ease; }
+@keyframes fade-in { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+.analysis-banner .banner-head {
+    display:flex;align-items:center;gap:12px;margin-bottom:12px;
+}
+.banner-badge {
+    padding:5px 14px; border-radius:20px;
+    font-size:0.82rem; font-weight:700;
+}
+.banner-badge.safe   { background:#e0f5e8; color:#1a6030; border:1px solid #80d090; }
+.banner-badge.medium { background:#fff3d0; color:#7a5000; border:1px solid #e8c040; }
+.banner-badge.high   { background:#fde8e0; color:#8a2010; border:1px solid #f0a090; }
+
+/* Shortcuts */
+.shortcuts { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:28px; }
+.shortcut {
+    background:#fff; border:1px solid var(--border);
+    border-radius:var(--radius); padding:26px;
+    text-decoration:none; color:var(--charcoal);
+    transition:all 0.25s;
+    display:flex; gap:18px; align-items:flex-start;
+    box-shadow:0 2px 12px var(--shadow);
+}
+.shortcut:hover { transform:translateY(-4px); box-shadow:0 12px 32px var(--shadow); border-color:var(--terra2); }
+.shortcut-icon {
+    width:50px;height:50px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.4rem; flex-shrink:0;
+}
+.shortcut h3 { font-size:1rem; margin-bottom:6px; font-family:'Nunito',sans-serif; font-weight:700; }
+.shortcut p  { color:var(--muted); font-size:0.85rem; line-height:1.6; }
+
+@media(max-width:768px) {
+    .dash-grid,.shortcuts { grid-template-columns:1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash">
+<div class="container">
+
+    <div class="dash-header">
+        <div>
+            <h1>Hello, <span>{{ username }}</span> 👋</h1>
+            <p>Let's find the music that matches your mood today.</p>
+        </div>
+        <div style="display:flex;gap:10px;">
+            <a href="/suicide" class="btn btn-soft btn-sm">🛡️ Text Analysis</a>
+            <a href="/social" class="btn btn-soft btn-sm">💬 Social Feed</a>
+            <a href="/music_analysis" class="btn btn-soft btn-sm">🎬 Music Check</a>
+        </div>
+    </div>
+
+    <div class="dash-grid">
+
+        <!-- ── Camera ─────────────────────────────────── -->
+        <div class="cam-card">
+            <div class="cam-head">
+                <h2>📸 Live Emotion Detection</h2>
+                <span class="status-dot" id="camStatus"><span class="dot"></span>Offline</span>
+            </div>
+            <div class="cam-body">
+                <div class="video-box">
+                    <img id="videoFeed" src="" alt="Camera">
+                    <div class="cam-placeholder" id="camPlaceholder">
+                        <div class="icon">📷</div>
+                        <p>Start your camera to detect your current emotion</p>
+                    </div>
+                </div>
+                <div class="cam-controls">
+                    <button class="btn btn-primary btn-sm" onclick="startCamera()">▶ Start Camera</button>
+                    <button class="btn btn-soft btn-sm" onclick="stopCamera()">⏹ Stop</button>
+                    <button class="btn btn-soft btn-sm" onclick="refreshEmotion()">🔄 Refresh</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Music Player ────────────────────────────── -->
+        <div class="cam-card">
+            <div class="cam-head">
+                <h2>🎵 Mood Music</h2>
+                <span id="emotionBadge" class="emotion-badge badge-neutral">neutral</span>
+            </div>
+            <div class="cam-body">
+
+                <div class="emotion-display">
+                    <div class="emotion-face" id="emotionFace">😐</div>
+                    <div class="emotion-text">
+                        <div class="label">Detected emotion</div>
+                        <div id="emotionName">neutral</div>
+                    </div>
+                </div>
+
+                <div class="player-card">
+                    <div class="player-track">
+                        <div class="track-icon" id="trackIcon">🎵</div>
+                        <div>
+                            <div id="trackTitle" style="color:var(--muted)">No song loaded</div>
+                            <div id="trackSub">Start camera &amp; refresh to load music</div>
+                        </div>
+                    </div>
+
+                    <!-- Hidden real audio element -->
+                    <audio id="audioEl" preload="none"></audio>
+
+                    <div class="player-controls">
+                        <button class="play-btn" id="playBtn" onclick="togglePlay()">▶</button>
+                        <div class="progress-wrap">
+                            <input type="range" id="progressBar" value="0" min="0" max="100" step="0.1" oninput="seekAudio(this.value)">
+                        </div>
+                        <span id="timeDisplay">0:00 / 0:00</span>
+                    </div>
+
+                    <div class="volume-row">
+                        <span>🔈</span>
+                        <input type="range" id="volumeBar" value="80" min="0" max="100" oninput="setVolume(this.value)">
+                        <span>🔊</span>
+                    </div>
+
+                    <div class="player-actions">
+                        <button class="btn btn-primary btn-sm" onclick="refreshEmotion()">🎲 New Song</button>
+                        <button class="btn btn-soft btn-sm" onclick="analyzeCurrentSong()">🛡️ Analyze Lyrics</button>
+                    </div>
+                </div>
+
+                <div class="song-list" id="songListWrap"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auto-analysis banner -->
+    <div class="analysis-banner" id="analysisBanner">
+        <div class="banner-head">
+            <span style="font-size:1.1rem">🛡️</span>
+            <strong style="font-size:0.95rem">Auto Content Safety Check</strong>
+            <span class="banner-badge" id="bannerBadge">Checking...</span>
+        </div>
+        <div id="bannerText" style="color:var(--muted);font-size:0.88rem;"></div>
+    </div>
+
+    <!-- Tool shortcuts -->
+    <h2 style="font-size:1.2rem;font-weight:700;font-family:'Nunito',sans-serif;margin:36px 0 16px;color:var(--charcoal);">More Tools</h2>
+    <div class="shortcuts">
+        <a class="shortcut" href="/suicide">
+            <div class="shortcut-icon" style="background:#fde8e0;">🛡️</div>
+            <div>
+                <h3>Suicide Risk Detection</h3>
+                <p>Analyze any text for harmful content using ML and keyword detection.</p>
+            </div>
+        </a>
+        <a class="shortcut" href="/music_analysis">
+            <div class="shortcut-icon" style="background:#ddeef7;">🎬</div>
+            <div>
+                <h3>Music Content Safety</h3>
+                <p>Paste a YouTube URL to analyze song lyrics via Whisper AI.</p>
+            </div>
+        </a>
+    </div>
+
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+// ── State ───────────────────────────────────────────────────────
+let cameraOn    = false;
+let pollTimer   = null;
+let songsList   = [];
+let currentUrl  = '';
+const audio     = document.getElementById('audioEl');
+
+const EMOTION_EMOJI = {
+    happy:'😄', sad:'😢', angry:'😠', neutral:'😐',
+    surprise:'😲', fear:'😨', disgust:'🤢'
+};
+
+// ── Audio setup ─────────────────────────────────────────────────
+audio.volume = 0.8;
+
+audio.addEventListener('timeupdate', () => {
+    if (!audio.duration) return;
+    const pct = (audio.currentTime / audio.duration) * 100;
+    document.getElementById('progressBar').value = pct;
+    document.getElementById('timeDisplay').textContent =
+        fmtTime(audio.currentTime) + ' / ' + fmtTime(audio.duration);
+});
+
+audio.addEventListener('play',  () => {
+    document.getElementById('playBtn').textContent = '⏸';
+    document.getElementById('trackIcon').classList.add('playing');
+});
+audio.addEventListener('pause', () => {
+    document.getElementById('playBtn').textContent = '▶';
+    document.getElementById('trackIcon').classList.remove('playing');
+});
+audio.addEventListener('ended', () => {
+    document.getElementById('playBtn').textContent = '▶';
+    document.getElementById('trackIcon').classList.remove('playing');
+});
+audio.addEventListener('error', (e) => {
+    console.warn('Audio error:', e);
+    document.getElementById('trackSub').textContent = '⚠️ Could not load audio';
+});
+
+function fmtTime(s) {
+    if (!s || isNaN(s)) return '0:00';
+    const m = Math.floor(s/60), sec = Math.floor(s%60);
+    return m + ':' + String(sec).padStart(2,'0');
+}
+
+function togglePlay() {
+    if (!audio.src || audio.src === window.location.href) return;
+    audio.paused ? audio.play().catch(console.warn) : audio.pause();
+}
+
+function seekAudio(val) {
+    if (audio.duration) audio.currentTime = (val/100) * audio.duration;
+}
+
+function setVolume(val) { audio.volume = val / 100; }
+
+// ── Camera ──────────────────────────────────────────────────────
+function startCamera() {
+    fetch('/start_camera').then(() => {
+        cameraOn = true;
+        document.getElementById('videoFeed').src = '/video_feed';
+        document.getElementById('videoFeed').style.display = 'block';
+        document.getElementById('camPlaceholder').style.display = 'none';
+        const s = document.getElementById('camStatus');
+        s.className = 'status-dot live';
+        s.innerHTML = '<span class="dot"></span>Live';
+        pollTimer = setInterval(refreshEmotion, 5000);
+        refreshEmotion();
+    });
+}
+
+function stopCamera() {
+    fetch('/stop_camera').then(() => {
+        cameraOn = false;
+        document.getElementById('videoFeed').style.display = 'none';
+        document.getElementById('camPlaceholder').style.display = 'flex';
+        const s = document.getElementById('camStatus');
+        s.className = 'status-dot';
+        s.innerHTML = '<span class="dot"></span>Offline';
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    });
+}
+
+// ── Emotion + music fetch ────────────────────────────────────────
+function refreshEmotion() {
+    fetch('/emotion')
+        .then(r => r.json())
+        .then(data => {
+            const em = data.emotion;
+            songsList = data.songs || [];
+
+            // Update emotion display
+            document.getElementById('emotionName').textContent = em;
+            document.getElementById('emotionFace').textContent = EMOTION_EMOJI[em] || '😐';
+            const badge = document.getElementById('emotionBadge');
+            badge.className = 'emotion-badge badge-' + em;
+            badge.textContent = em;
+
+            // Load song via proxy URL (fixes CORS/audio issues)
+            if (data.proxy_url) {
+                loadSong(data.proxy_url, data.song_title, data.music);
+            }
+
+            renderSongList(songsList, data.music);
+        })
+        .catch(console.warn);
+}
+
+function loadSong(proxyUrl, title, rawUrl) {
+    currentUrl = rawUrl || proxyUrl;
+    document.getElementById('trackTitle').textContent = '🎵 ' + (title || 'Now Playing');
+    document.getElementById('trackTitle').style.color = 'var(--charcoal)';
+    document.getElementById('trackSub').textContent = 'Loading...';
+
+    audio.src = proxyUrl;
+    audio.load();
+    audio.play()
+        .then(() => {
+            document.getElementById('trackSub').textContent = 'Playing now ♪';
+            // Auto-analyze lyrics 2s after song loads
+            setTimeout(() => autoAnalyzeSong(rawUrl || proxyUrl), 2000);
+        })
+        .catch(err => {
+            document.getElementById('trackSub').textContent = 'Click ▶ to play';
+            console.warn('Autoplay blocked:', err);
+        });
+}
+
+function playSongFromList(proxyUrl, title, rawUrl) {
+    loadSong(proxyUrl, title, rawUrl);
+    renderSongList(songsList, rawUrl);
+}
+
+function renderSongList(songs, activeRaw) {
+    const wrap = document.getElementById('songListWrap');
+    if (!songs || !songs.length) { wrap.innerHTML=''; return; }
+    wrap.innerHTML = '<div class="list-label">More songs for this mood</div>' +
+        songs.map(s => {
+            const proxy = `/audio_proxy?url=${encodeURIComponent(s.url)}`;
+            const isActive = s.url === activeRaw;
+            return `<div class="song-item ${isActive?'active':''}"
+                        onclick="playSongFromList('${proxy}','${s.title.replace(/'/g,"\\'")}','${s.url}')">
+                <span>${isActive ? '▶ ':''} ${s.title}</span>
+                <span class="s-icon">♪</span>
+            </div>`;
+        }).join('');
+}
+
+// ── Auto-analysis after music loads ─────────────────────────────
+function autoAnalyzeSong(url) {
+    if (!url || url.startsWith('/audio_proxy')) return;   // skip proxy urls
+    // Only analyze if it looks like a youtube URL
+    if (!url.includes('youtube.com') && !url.includes('youtu.be')) {
+        // For direct MP3, run a lightweight keyword check on title only
+        showAnalysisBanner("✅ Direct stream — lyrics not scanned", "safe");
+        return;
+    }
+    analyzeSongUrl(url);
+}
+
+function analyzeCurrentSong() {
+    if (!currentUrl) { alert('No song loaded yet.'); return; }
+    analyzeSongUrl(currentUrl);
+}
+
+function analyzeSongUrl(url) {
+    const banner = document.getElementById('analysisBanner');
+    banner.className = 'analysis-banner show';
+    document.getElementById('bannerBadge').className = 'banner-badge';
+    document.getElementById('bannerBadge').textContent = 'Scanning...';
+    document.getElementById('bannerText').textContent = 'Extracting and analyzing song content...';
+
+    fetch('/analyze_music', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({video: url})
+    })
+    .then(r => r.json())
+    .then(data => {
+        const badge = document.getElementById('bannerBadge');
+        badge.className = 'banner-badge ' + (data.level || 'safe');
+        badge.textContent = data.result;
+        document.getElementById('bannerText').textContent =
+            data.text_preview
+                ? 'Preview: "' + data.text_preview.slice(0,120) + '..."'
+                : 'Analysis complete.';
+    })
+    .catch(() => {
+        document.getElementById('bannerBadge').textContent = '⚠️ Analysis failed';
+        document.getElementById('bannerText').textContent = 'Could not complete analysis.';
+    });
+}
+
+function showAnalysisBanner(result, level) {
+    const banner = document.getElementById('analysisBanner');
+    banner.className = 'analysis-banner show';
+    const badge = document.getElementById('bannerBadge');
+    badge.className = 'banner-badge ' + level;
+    badge.textContent = result;
+    document.getElementById('bannerText').textContent = 'Auto content check complete.';
+}
+{% endblock %}

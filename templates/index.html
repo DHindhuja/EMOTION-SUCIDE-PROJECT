@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}MindTune — Music for Every Emotion{% endblock %}
+{% block extra_css %}
+<style>
+.hero {
+    position:relative; overflow:hidden;
+    min-height:calc(100vh - 76px);
+    display:flex; align-items:center;
+    padding:80px 28px;
+}
+.blob-1 { width:600px;height:600px;top:-120px;right:-150px;background:rgba(196,98,45,0.1); }
+.blob-2 { width:400px;height:400px;bottom:-80px;left:-80px;background:rgba(122,158,126,0.12); }
+.blob-3 { width:300px;height:300px;top:40%;right:25%;background:rgba(155,126,166,0.1); }
+
+.hero-inner {
+    position:relative;z-index:1;
+    display:grid; grid-template-columns:1fr 1fr; gap:80px;
+    align-items:center; max-width:1180px; margin:0 auto; width:100%;
+}
+.hero-tag {
+    display:inline-flex; align-items:center; gap:8px;
+    background:var(--cream2); border:1.5px solid var(--sand);
+    color:var(--terra); padding:6px 18px; border-radius:30px;
+    font-size:0.8rem; font-weight:700; letter-spacing:0.06em;
+    text-transform:uppercase; margin-bottom:24px;
+}
+.hero h1 {
+    font-size:clamp(2.4rem,5vw,3.8rem);
+    line-height:1.15; margin-bottom:20px;
+    color:var(--charcoal);
+}
+.hero h1 em { color:var(--terra); font-style:italic; }
+.hero p { font-size:1.1rem; color:var(--muted); margin-bottom:36px; line-height:1.8; }
+.hero-cta { display:flex; gap:14px; flex-wrap:wrap; }
+
+/* Emotion orbit visual */
+.orbit-wrap {
+    position:relative; display:flex;
+    align-items:center; justify-content:center;
+    height:420px;
+}
+.orbit-center {
+    width:120px;height:120px; border-radius:50%;
+    background:linear-gradient(135deg,var(--terra),var(--terra2));
+    display:flex;align-items:center;justify-content:center;
+    font-size:3rem; z-index:2;
+    box-shadow:0 16px 48px rgba(196,98,45,0.35);
+    animation:pulse-center 2.5s ease-in-out infinite;
+}
+@keyframes pulse-center {
+    0%,100% { transform:scale(1); box-shadow:0 16px 48px rgba(196,98,45,0.35); }
+    50%      { transform:scale(1.06); box-shadow:0 20px 60px rgba(196,98,45,0.5); }
+}
+.orbit-ring {
+    position:absolute; border-radius:50%;
+    border:1.5px dashed;
+    display:flex; align-items:center; justify-content:center;
+}
+.ring-1 { width:240px;height:240px; border-color:rgba(196,98,45,0.2); animation:spin-ring 18s linear infinite; }
+.ring-2 { width:370px;height:370px; border-color:rgba(122,158,126,0.18); animation:spin-ring 28s linear infinite reverse; }
+@keyframes spin-ring { to { transform:rotate(360deg); } }
+
+.emotion-planet {
+    position:absolute; width:54px;height:54px;
+    border-radius:50%; display:flex;align-items:center;justify-content:center;
+    font-size:1.3rem; font-weight:700;
+    box-shadow:0 4px 14px rgba(0,0,0,0.12);
+    animation:counter-spin 18s linear infinite;
+    border:2px solid rgba(255,255,255,0.6);
+    font-family:'Nunito',sans-serif;
+}
+.ring-2 .emotion-planet { animation-duration:28s; }
+@keyframes counter-spin { to { transform:rotate(-360deg); } }
+
+.ep-1  { top:-27px; background:#fff3cc; color:#a07010; }
+.ep-2  { right:-27px; background:#fde8de; color:#a03010; }
+.ep-3  { bottom:-27px; background:#ddeef7; color:#3a7090; }
+.ep-4  { left:-27px; background:#ede8e0; color:#6a5a40; }
+.ep-5  { top:-27px; background:#d4f5e8; color:#206848; }
+.ep-6  { right:-27px; background:#ece4f2; color:#6a3888; }
+.ep-7  { bottom:-27px; background:#e4f0e0; color:#3a6030; }
+
+/* Features */
+.features { padding:100px 0 80px; }
+.section-label {
+    display:inline-block;
+    background:var(--cream2); border:1.5px solid var(--sand);
+    color:var(--terra); padding:5px 16px; border-radius:20px;
+    font-size:0.78rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:0.07em; margin-bottom:18px;
+}
+.section-heading { font-size:2.2rem; margin-bottom:14px; color:var(--charcoal); }
+.section-sub { color:var(--muted); font-size:1.05rem; }
+
+.feat-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-top:56px; }
+.feat-card {
+    background:#fff; border:1px solid var(--border);
+    border-radius:var(--radius); padding:32px 26px;
+    transition:all 0.28s; position:relative; overflow:hidden;
+}
+.feat-card::before {
+    content:''; position:absolute; top:0;left:0;right:0;height:4px;
+    background:linear-gradient(90deg,var(--terra),var(--terra2));
+    transform:scaleX(0); transform-origin:left;
+    transition:transform 0.3s;
+}
+.feat-card:hover::before { transform:scaleX(1); }
+.feat-card:hover { transform:translateY(-6px); box-shadow:0 20px 50px var(--shadow); }
+.feat-icon { font-size:2.2rem; margin-bottom:18px; }
+.feat-card h3 { font-size:1.1rem; color:var(--charcoal); margin-bottom:10px; }
+.feat-card p  { color:var(--muted); font-size:0.9rem; line-height:1.75; }
+
+/* Wave divider */
+.wave { width:100%; overflow:hidden; line-height:0; }
+.wave svg { display:block; }
+
+@media(max-width:900px) {
+    .hero-inner { grid-template-columns:1fr; }
+    .orbit-wrap { height:320px; }
+    .ring-2 { width:280px;height:280px; }
+    .ring-1 { width:180px;height:180px; }
+    .feat-grid { grid-template-columns:1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="hero-inner">
+        <div>
+            <div class="hero-tag">🌿 Human-centered wellbeing</div>
+            <h1>Music that <em>understands</em> how you feel</h1>
+            <p>Real-time emotion detection meets thoughtfully curated music. Plus AI-powered content safety — because what you listen to matters.</p>
+            <div class="hero-cta">
+                <a href="/register" class="btn btn-primary" style="padding:14px 32px;font-size:1rem;">Begin your journey</a>
+                <a href="/login" class="btn btn-soft" style="padding:14px 32px;font-size:1rem;">Sign in</a>
+            </div>
+        </div>
+        <div class="orbit-wrap">
+            <div class="orbit-ring ring-1">
+                <div class="emotion-planet ep-1">😊</div>
+                <div class="emotion-planet ep-2">😠</div>
+                <div class="emotion-planet ep-3">😢</div>
+                <div class="emotion-planet ep-4">😐</div>
+            </div>
+            <div class="orbit-ring ring-2">
+                <div class="emotion-planet ep-5">😲</div>
+                <div class="emotion-planet ep-6">😨</div>
+                <div class="emotion-planet ep-7">🤢</div>
+            </div>
+            <div class="orbit-center">🎵</div>
+        </div>
+    </div>
+</section>
+
+<div class="wave">
+    <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M0,30 C360,60 1080,0 1440,30 L1440,60 L0,60 Z" fill="#f5ede0"/>
+    </svg>
+</div>
+
+<section class="features" style="background:var(--cream2);">
+    <div class="container" style="text-align:center;">
+        <div class="section-label">What we offer</div>
+        <h2 class="section-heading">Three pillars of emotional wellbeing</h2>
+        <p class="section-sub">Technology built around you, not the other way around.</p>
+        <div class="feat-grid">
+            <div class="feat-card">
+                <div class="feat-icon">🪞</div>
+                <h3>Face Emotion Detection</h3>
+                <p>Your webcam reads 7 distinct emotions in real-time using computer vision — instantly mapping your mood.</p>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon">🎶</div>
+                <h3>Mood-Matched Music</h3>
+                <p>Every emotion paired with handpicked songs. Admin-managed playlists mean the library grows with your community.</p>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon">🛡️</div>
+                <h3>Content Safety AI</h3>
+                <p>Analyzes text and YouTube audio for harmful content using NLP models and keyword scoring — protecting vulnerable listeners.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="wave" style="background:var(--cream2);">
+    <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M0,30 C360,0 1080,60 1440,30 L1440,60 L0,60 Z" fill="var(--cream)"/>
+    </svg>
+</div>
+
+<section style="padding:80px 0; text-align:center;">
+    <div class="container">
+        <h2 class="section-heading" style="margin-bottom:12px;">Ready to tune in to yourself?</h2>
+        <p style="color:var(--muted);margin-bottom:36px;">Free to use. No credit card. Just your feelings.</p>
+        <a href="/register" class="btn btn-primary" style="padding:16px 40px;font-size:1.05rem;">Create your free account</a>
+    </div>
+</section>
+{% endblock %}

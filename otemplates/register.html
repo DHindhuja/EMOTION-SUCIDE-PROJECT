@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff758c, #ff7eb3);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+        }
+
+        .register-container {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 40px 50px;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.3);
+            text-align: center;
+            width: 340px;
+            backdrop-filter: blur(10px);
+        }
+
+        h2 {
+            margin-bottom: 25px;
+            font-size: 2.5em;
+            letter-spacing: 2px;
+            user-select: none;
+        }
+
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 12px 0;
+            border-radius: 30px;
+            border: none;
+            font-size: 1em;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus {
+            box-shadow: 0 0 8px #fff;
+            background: rgba(255,255,255,0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px 0;
+            margin-top: 20px;
+            background: #6a11cb;  /* purple */
+            background: linear-gradient(135deg, #6a11cb, #2575fc);
+            border: none;
+            border-radius: 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            user-select: none;
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #2575fc, #6a11cb);
+            transform: scale(1.05);
+        }
+
+        p {
+            margin-top: 20px;
+            font-size: 0.95em;
+            user-select: none;
+        }
+
+        a {
+            color: #fff3b0;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        a:hover {
+            text-decoration: underline;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+<div class="register-container">
+    <h2>📝 Register</h2>
+    <form method="POST">
+        <input type="text" name="username" placeholder="Username" required autocomplete="username">
+        <input type="email" name="email" placeholder="Email" required autocomplete="email">
+        <input type="text" name="mobile" placeholder="Mobile" required autocomplete="tel">
+        <input type="password" name="password" placeholder="Password" required autocomplete="new-password">
+        <button type="submit">Register</button>
+    </form>
+    <p>Already have an account? <a href="/login">Login</a></p>
+</div>
+
+</body>
+</html>
